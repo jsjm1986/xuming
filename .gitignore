@@ -1,0 +1,44 @@
+# Local project history and assistant navigation
+.handoff/
+.handoff-*/
+.relay-*
+/NOW.md
+/AGENTS.md
+/CLAUDE.md
+.codex/
+.claude/
+.opencode/
+*.jsonl
+*.ndjson
+*.log
+
+# Local archives, backups and exports
+*.sqlite*
+*.db
+*.db-*
+RelaySpaces/
+RelayBackups/
+Relay-????????-*/
+Xuming-????????-*/
+*.zip
+
+# Local credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+auth.json
+secrets.json
+
+# Build products and caches
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+.build/
+dist/
+*.app/

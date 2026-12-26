@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Command-line entrypoint. UI requests use local stdin, never a network port."""
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+import time
+
+sys.dont_write_bytecode = True  # Importing from a signed app must never change its sealed resources.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from relay.service import command
+
+
+def cli():
+    p = argparse.ArgumentParser(description="续命 · 本地工作档案")
+    sub = p.add_subparsers(dest="op", required=True)
+    sub.add_parser("list")
+    sub.add_parser("tick")
+    sub.add_parser("watch").add_argument("--seconds", type=int, default=15)
+    run = sub.add_parser("run", help="仅在项目根目录执行，记录退出码和前后版本")
+    run.add_argument("--save", action="append", default=[], metavar="FILE", help="成功后保存指定的项目内产物")
+    run.add_argument("space")
+    run.add_argument("args", nargs=argparse.REMAINDER, help="-- 命令及参数")
+    keep = sub.add_parser("keep", help="在档案中保存显式选择的项目内产物")
+    keep.add_argument("space")
+    keep.add_argument("path")
+    for op in ("new", "verify", "recover", "preview"):
+        c = sub.add_parser(op)
+        c.add_argument("path")
+        if op == "new":
+            c.add_argument("--name")
+        if op in ("verify", "recover"):
+            c.add_argument("--checksum")
+        if op == "recover":
+            c.add_argument("--trusted", action="store_true", required=True)
+    for op in ("status","timeline","segments","versions","scan","write","show","sync","capture","backup","import",
+               "connect","detach","publish","withdraw","restore","diff","read","bind","schedule","reindex","forget"):
+        c = sub.add_parser(op)
+        c.add_argument("space")
+        if op == "forget":
+            c.add_argument("--confirm",required=True)
+            c.add_argument("--acknowledge",action="store_true")
+        if op == "connect":
+            c.add_argument("tool",choices=["Codex","Claude Code","OpenCode"])
+            c.add_argument("--session", help="只跟进属于本项目的单个 Codex 或 Claude Code 会话文件")
+        if op in ("bind","backup","restore","import"):
+            c.add_argument("path")
+        if op == "schedule":
+            c.add_argument("--path")
+        if op in ("show","read","detach","diff"):
+            c.add_argument("id")
+        if op in ("diff","read"):
+            c.add_argument("--file",required=op=="read")
+        if op == "diff":
+            c.add_argument("--earlier")
+        if op == "restore":
+            c.add_argument("--id")
+        if op == "import":
+            c.add_argument("--follow",action="store_true")
+            c.add_argument("--tool",default="auto")
+        if op == "scan":
+            c.add_argument("--label",default="")
+        if op in ("timeline","versions","segments"):
+            c.add_argument("--limit",type=int,default=60)
+            c.add_argument("--before",type=int)
+            c.add_argument("--query",default="")
+            c.add_argument("--by-time",dest="byTime",action="store_true")
+        if op == "capture":
+            c.add_argument("enabled",choices=["on","off"])
+        if op == "write":
+            c.add_argument("kind",choices=["note","goal","next","question","decision","revoke"])
+            c.add_argument("text")
+            c.add_argument("--previous")
+            c.add_argument("--evidence")
+        if op == "publish":
+            c.add_argument("fingerprint")
+            c.add_argument("--guides",action="store_true")
+            c.add_argument("--auto",action="store_true")
+            c.add_argument("--excerpts",action="store_true")
+    req = vars(p.parse_args())
+    if "enabled" in req:
+        req["enabled"] = req["enabled"] == "on"
+    return req
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    rpc = sys.argv[1:] == ["rpc"]
+    try:
+        job = json.load(sys.stdin) if rpc else cli()
+        if not rpc and job["op"] == "run":
+            from relay.work import run
+            result = run(job["space"], job["args"], job["save"])
+            print(json.dumps(result, ensure_ascii=False))
+            code = result["exit"]
+            sys.exit(code if code >= 0 else 128 - code)
+        if job["op"] == "watch":
+            while True:
+                print(json.dumps(command({"op":"tick"}), ensure_ascii=False), flush=True)
+                time.sleep(max(job["seconds"], 3))
+        output = command(job)
+        print(json.dumps({"result":output} if rpc else output, ensure_ascii=False, indent=None if rpc else 2))
+    except Exception as exc:
+        print(json.dumps({"error":str(exc) or type(exc).__name__},ensure_ascii=False),file=sys.stdout if rpc else sys.stderr)
+        sys.exit(1)
