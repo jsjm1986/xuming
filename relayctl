@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 jsjm1986
+# SPDX-License-Identifier: AGPL-3.0-only
 """Command-line entrypoint. UI requests use local stdin, never a network port."""
 import argparse
 import json

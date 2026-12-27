@@ -102,3 +102,7 @@
 最后卸载本产品。项目仍可正常工作，用户仍能用独立读取器读出历史，也能直接打开已经导出的说明和文件。
 
 **只有以上行为和[发布标准](04-release.md)都被实际验证，才能宣称可以用于日常工作。**
+
+---
+
+© 2026 [jsjm1986](https://github.com/jsjm1986) · [续命 / Xuming](https://github.com/jsjm1986/xuming) · [原创文字 CC BY-SA 4.0](LICENSE.md)

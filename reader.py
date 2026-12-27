@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 jsjm1986
+# SPDX-License-Identifier: AGPL-3.0-only
 """Read Xuming archives offline. No database or application dependencies."""
 import argparse
 import hashlib

@@ -273,6 +273,15 @@ struct XumingApp: App {
         Window("续命 · 个人工作档案", id:"main") {
             Root().environmentObject(model)
         }.defaultSize(width:1060,height:740).commands {
+            CommandGroup(replacing: .help) {
+                if let license = Bundle.main.url(forResource: "LICENSE", withExtension: "txt") {
+                    Button("查看 AGPL-3.0 许可证") { NSWorkspace.shared.open(license) }
+                }
+                if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+                   let url = URL(string: "https://github.com/jsjm1986/xuming/tree/v\(version)") {
+                    Button("在 GitHub 查看此版本源码…") { NSWorkspace.shared.open(url) }
+                }
+            }
             CommandGroup(replacing:.newItem) {
                 Button("添加项目…") { model.newSpace() }.keyboardShortcut("n")
                 Button("导入备份…") { model.recover() }.keyboardShortcut("o")

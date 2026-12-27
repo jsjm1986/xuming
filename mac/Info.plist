@@ -6,7 +6,8 @@
   <key>CFBundleDisplayName</key><string>续命</string>
   <key>CFBundleExecutable</key><string>Xuming</string>
   <key>CFBundleIdentifier</key><string>local.relay.workarchive</string>
-  <key>CFBundleVersion</key><string>5</string>
+  <key>CFBundleVersion</key><string>6</string>
+  <key>NSHumanReadableCopyright</key><string>© 2026 jsjm1986 · GNU AGPL v3 · 本软件不提供担保</string>
   <key>CFBundleShortVersionString</key><string>0.2.2</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleIconFile</key><string>Xuming.icns</string>
